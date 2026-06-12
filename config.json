@@ -1,0 +1,148 @@
+{
+  "default_configuration": {
+    "model": "google/owlvit-base-patch32",
+    "device": "auto",
+    "thresholds": {
+      "face": 0.10,
+      "occlusion": 0.12,
+      "visible_features": 0.08
+    }
+  },
+
+  "configurations": {
+    "high_security": {
+      "description": "High security mode - strict mask/occlusion detection",
+      "thresholds": {
+        "face": 0.08,
+        "occlusion": 0.10,
+        "visible_features": 0.06
+      }
+    },
+    "balanced": {
+      "description": "Balanced mode - default configuration",
+      "thresholds": {
+        "face": 0.10,
+        "occlusion": 0.12,
+        "visible_features": 0.08
+      }
+    },
+    "permissive": {
+      "description": "Permissive mode - user-friendly, fewer false positives",
+      "thresholds": {
+        "face": 0.12,
+        "occlusion": 0.15,
+        "visible_features": 0.10
+      }
+    },
+    "ultra_strict": {
+      "description": "Ultra strict - maximum security (may have false positives)",
+      "thresholds": {
+        "face": 0.15,
+        "occlusion": 0.08,
+        "visible_features": 0.05
+      }
+    }
+  },
+
+  "query_groups": {
+    "face": [
+      "a human face",
+      "a person's face",
+      "a face",
+      "a person"
+    ],
+    "mask": [
+      "a face mask",
+      "a medical mask",
+      "a surgical mask",
+      "a person wearing a mask",
+      "mask",
+      "a cloth mask",
+      "a protective mask",
+      "a respiratory mask"
+    ],
+    "sunglasses": [
+      "sunglasses",
+      "a pair of sunglasses",
+      "dark glasses",
+      "a person wearing sunglasses",
+      "shades",
+      "dark shades"
+    ],
+    "facial_features": [
+      "eyes",
+      "nose",
+      "mouth",
+      "a face",
+      "facial features"
+    ]
+  },
+
+  "rules": {
+    "access_granted_conditions": [
+      "Face detected with confidence >= face_threshold",
+      "Occlusion (mask/sunglasses) confidence < occlusion_threshold",
+      "Visible facial features confidence >= visible_features_threshold"
+    ],
+    "access_denied_conditions": [
+      "Face not detected",
+      "Mask or sunglasses detected above threshold",
+      "Facial features not sufficiently visible"
+    ]
+  },
+
+  "evaluation_settings": {
+    "default_masked_samples": 100,
+    "default_unmasked_samples": 100,
+    "seed": 42,
+    "metrics": [
+      "accuracy",
+      "precision",
+      "recall",
+      "f1_score",
+      "specificity",
+      "fpr",
+      "fnr"
+    ]
+  },
+
+  "dataset_indices": {
+    "masked_ranges": [
+      [1, 1805],
+      [3902, 4000]
+    ],
+    "unmasked_ranges": [
+      [1806, 3901]
+    ]
+  },
+
+  "logging": {
+    "enabled": true,
+    "log_format": "%(timestamp)s | %(level)s | %(message)s",
+    "levels": ["INFO", "WARNING", "ERROR", "DEBUG"]
+  },
+
+  "api_endpoints": {
+    "single_image": {
+      "description": "Check single image for ATM access",
+      "method": "POST",
+      "input": "image_file (multipart)",
+      "output": {
+        "status": "APPROVED | DENIED",
+        "reason": "string",
+        "confidence_scores": {
+          "face": "float",
+          "mask": "float",
+          "sunglasses": "float",
+          "facial_features": "float"
+        }
+      }
+    },
+    "batch_process": {
+      "description": "Process multiple images",
+      "method": "POST",
+      "input": "directory_path or file_list",
+      "output": "summary_report"
+    }
+  }
+}
