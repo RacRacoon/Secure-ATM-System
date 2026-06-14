@@ -111,18 +111,15 @@ class ATMSecuritySystem:
         if not face_detected:
             decision = False
             reason = "Wajah tidak terdeteksi."
-        elif face_conf >= max(self.face_threshold, occl + margin):
-            decision = True
-            reason = "Wajah terlihat dengan jelas, transaksi dapat dilanjutkan."
-        elif occl >= self.occlusion_threshold and occl > face_conf:
+        elif occlusion_detected:
             decision = False
             reason = "Wajah tertutup masker atau kacamata hitam."
-        elif visible_enough:
-            decision = True
-            reason = "Wajah terlihat dengan jelas, transaksi dapat dilanjutkan."
-        else:
+        elif not visible_enough:
             decision = False
             reason = "Fitur wajah tidak cukup terlihat (mata/hidung/mulut tidak jelas)."
+        else:
+            decision = True
+            reason = "Wajah terlihat dengan jelas, transaksi dapat dilanjutkan."
 
         return {
             "face_detected": face_detected,
